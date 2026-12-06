@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard เปรียบเทียบข้อมูลครัวเรือนเปราะบาง ปี 2569 vs ปี 2568</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF9F6;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border-soft: #E2E8F0;
+
+      /* ปี 2569: ฟ้า-ลาเวนเดอร์พาสเทล (ระดับ 0 -> 3) */
+      --y69-0: #E0F2FE;
+      --y69-1: #BAE6FD;
+      --y69-2: #7DD3FC;
+      --y69-3: #818CF8;
+      --y69-accent: #4338CA;
+
+      /* ปี 2568: พีช-ชมพูพาสเทล (ระดับ 0 -> 3) */
+      --y68-0: #FFE4E6;
+      --y68-1: #FECDD3;
+      --y68-2: #FDA4AF;
+      --y68-3: #FB7185;
+      --y68-accent: #BE123C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border: 1.5px solid rgba(129, 140, 248, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card.c-all { background: linear-gradient(135deg, #F8FAFC, #EFF6FF); border-color: #CBD5E1; }
+    .kpi-card.c-0   { background: linear-gradient(135deg, #F0F9FF, #E0F2FE); border-color: #7DD3FC; }
+    .kpi-card.c-1   { background: linear-gradient(135deg, #E0F2FE, #BAE6FD); border-color: #38BDF8; }
+    .kpi-card.c-2   { background: linear-gradient(135deg, #E0E7FF, #C7D2FE); border-color: #818CF8; }
+    .kpi-card.c-3   { background: linear-gradient(135deg, #DDD6FE, #C4B5FD); border-color: #6366F1; }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--y69-accent);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .kpi-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1E293B;
+    }
+
+    .kpi-v69 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1E1B4B;
+      margin-bottom: 4px;
+    }
+
+    .kpi-v68 {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--y68-accent);
+    }
+
+    .kpi-diff {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .diff-down { color: #059669; }
+    .diff-up   { color: #DC2626; }
+
+    /* Section Card */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 24px;
+    }
+
+    .section-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .controls input, .controls select {
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #1E293B;
+      outline: none;
+    }
+
+    .controls input:focus, .controls select:focus {
+      border-color: #6366F1;
+      background: #FFFFFF;
+    }
+
+    /* Legend */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      background: #F8FAFC;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    /* Scrollable Chart Area for 76 Provinces */
+    .chart-scroll-wrapper {
+      max-height: 680px;
+      overflow-y: auto;
+      padding-right: 8px;
+      border-top: 1px solid #F1F5F9;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .chart-scroll-wrapper::-webkit-scrollbar {
+      width: 8px;
+    }
+    .chart-scroll-wrapper::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+
+    .prov-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 125px;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 6px;
+      border-bottom: 1px dashed #F1F5F9;
+      transition: background 0.12s;
+    }
+
+    .prov-row:hover {
+      background: #F8FAFC;
+    }
+
+    .prov-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: right;
+      color: #1E293B;
+      white-space: nowrap;
+    }
+
+    .prov-rank {
+      font-size: 11px;
+      color: #94A3B8;
+      margin-right: 4px;
+    }
+
+    .bars-stack-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #F1F5F9;
+      cursor: pointer;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.35s ease, opacity 0.15s;
+      border-right: 1px solid rgba(255,255,255,0.65);
+    }
+
+    .bar-seg:hover {
+      opacity: 0.82;
+    }
+
+    .prov-totals {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .t-69 { color: var(--y69-accent); }
+    .t-68 { color: var(--y68-accent); }
+
+    /* Part 2: Small Multiples 2x2 */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2x2 { grid-template-columns: 1fr; }
+    }
+
+    .sub-chart-box {
+      background: #FCFBF9;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .sub-chart-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #0F172A;
+    }
+
+    .mini-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 68px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mini-prov {
+      font-size: 12.5px;
+      text-align: right;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-bar {
+      height: 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .mini-vals {
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+
+    /* Floating Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 9999;
+      display: none;
+      max-width: 290px;
+    }
+
+    #tooltip h4 {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #F8FAFC;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      padding-bottom: 4px;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Dashboard เปรียบเทียบข้อมูลครัวเรือนเปราะบาง ปี 2569 vs ปี 2568</h1>
+  </header>
+
+  <!-- แถบการ์ดสรุป KPI 5 กล่อง -->
+  <section class="kpi-grid" id="kpiContainer"></section>
+
+  <!-- กราฟที่ 1: ครบทั้ง 76 จังหวัด -->
+  <section class="section-card">
+    <div class="section-top">
+      <div class="section-title" id="chart1Title">
+        กราฟที่ 1: ครัวเรือนเปราะบางรายจังหวัด แบ่งระยะระดับ 0-3 (ครบทั้ง 76 จังหวัด ปี 2569 vs ปี 2568)
+      </div>
+      <div class="controls">
+        <input type="text" id="searchInput" placeholder="ค้นหาชื่อจังหวัด..." />
+        <select id="sortSelect">
+          <option value="total69_desc">เรียงตามยอดรวม ปี 2569 (มาก → น้อย)</option>
+          <option value="total68_desc">เรียงตามยอดรวม ปี 2568 (มาก → น้อย)</option>
+          <option value="diff_desc">เรียงตามจำนวนเพิ่มขึ้นสูงสุด (+)</option>
+          <option value="diff_asc">เรียงตามจำนวนลดลงสูงสุด (-)</option>
+          <option value="name_asc">เรียงตามตัวอักษร (ก → ฮ)</option>
+        </select>
+        <select id="limitSelect">
+          <option value="all" selected>แสดงครบทั้ง 76 จังหวัด</option>
+          <option value="16">แสดงเฉพาะ 16 อันดับสูงสุด</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-group">
+        <strong>ปี 2569 (แถวบน):</strong>
+        <span class="legend-item"><span class="swatch" style="background:var(--y69-0)"></span>ระดับ 0</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--y69-1)"></span>ระดับ 1</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--y69-2)"></span>ระดับ 2</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--y69-3)"></span>ระดับ 3</span>
+      </div>
+      <div class="legend-group">
+        <strong>ปี 2568 (แถวล่าง):</strong>
+        <span class="legend-item"><span class="swatch" style="background:var(--y68-0)"></span>ระดับ 0</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--y68-1)"></span>ระดับ 1</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--y68-2)"></span>ระดับ 2</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--y68-3)"></span>ระดับ 3</span>
+      </div>
+    </div>
+
+    <div class="chart-scroll-wrapper" id="mainChartContainer"></div>
+  </section>
+
+  <!-- กราฟที่ 2: แยกตามระดับความเปราะบาง 0-3 -->
+  <section class="section-card">
+    <div class="section-top">
+      <div class="section-title">
+        กราฟที่ 2: เจาะลึกรายระดับความเปราะบาง 0-3 (10 อันดับสูงสุดของแต่ละระดับ ปี 2569 vs ปี 2568)
+      </div>
+    </div>
+    <div class="grid-2x2" id="levelsGrid"></div>
+  </section>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+  // ข้อมูลจริงครบทั้ง 76 จังหวัด: [จังหวัด, ปี68_ระดับ0, ปี68_ระดับ1, ปี68_ระดับ2, ปี68_ระดับ3, ปี69_ระดับ0, ปี69_ระดับ1, ปี69_ระดับ2, ปี69_ระดับ3]
+  const rawData = [
+    ["กระบี่", 31570, 11116, 26517, 5555, 26811, 12234, 30209, 6111],
+    ["กาญจนบุรี", 30042, 31450, 65077, 11423, 35323, 26600, 61148, 11013],
+    ["กาฬสินธุ์", 24422, 41714, 106206, 24653, 28010, 39716, 102009, 25031],
+    ["กำแพงเพชร", 28553, 23317, 72041, 14402, 30838, 22107, 69157, 14828],
+    ["ขอนแก่น", 63617, 55697, 154790, 35859, 64940, 54859, 150753, 35526],
+    ["จันทบุรี", 43952, 8506, 24237, 4657, 40389, 9696, 26880, 5036],
+    ["ฉะเชิงเทรา", 54962, 14312, 35834, 9267, 50599, 15179, 38799, 10218],
+    ["ชลบุรี", 89836, 12061, 30968, 6249, 81257, 15167, 34960, 7315],
+    ["ชัยนาท", 17594, 13696, 40250, 7128, 20199, 12113, 38177, 6890],
+    ["ชัยภูมิ", 42588, 45341, 118237, 27188, 45094, 42416, 114857, 27624],
+    ["ชุมพร", 41435, 9470, 26544, 4533, 37609, 10522, 29351, 5045],
+    ["เชียงราย", 46276, 41915, 137031, 25476, 50332, 42067, 131027, 24581],
+    ["เชียงใหม่", 84295, 50286, 157820, 25251, 90263, 46096, 150622, 24378],
+    ["ตรัง", 22184, 25102, 62463, 11118, 25007, 23032, 59494, 10918],
+    ["ตราด", 15608, 5472, 14312, 2339, 17196, 5006, 12475, 1845],
+    ["ตาก", 13346, 28631, 58905, 10195, 16097, 25764, 55115, 10244],
+    ["นครนายก", 14328, 6981, 23409, 5576, 15460, 6516, 21855, 5511],
+    ["นครปฐม", 63288, 12920, 36060, 9069, 57536, 15156, 40544, 10221],
+    ["นครพนม", 20622, 34396, 78824, 16441, 22556, 32958, 76041, 16943],
+    ["นครราชสีมา", 124126, 100708, 253493, 52110, 132813, 94169, 244081, 52501],
+    ["นครศรีธรรมราช", 57340, 57766, 144428, 23299, 63470, 56036, 136477, 22930],
+    ["นครสวรรค์", 54965, 37332, 105642, 18361, 59208, 34816, 100174, 18297],
+    ["นนทบุรี", 62006, 6023, 13415, 1738, 57662, 4795, 12729, 1887],
+    ["นราธิวาส", 8418, 33584, 85514, 24492, 10713, 32746, 83556, 25583],
+    ["น่าน", 14512, 16893, 62633, 13598, 17031, 17276, 59432, 12795],
+    ["บึงกาฬ", 14249, 16672, 40193, 9968, 15009, 15926, 39480, 9760],
+    ["บุรีรัมย์", 43106, 60666, 160018, 41106, 43011, 60155, 158756, 42529],
+    ["ปทุมธานี", 80428, 4156, 14426, 3015, 75725, 5772, 16988, 2896],
+    ["ประจวบคีรีขันธ์", 38861, 12437, 30998, 5629, 36022, 12610, 33328, 6512],
+    ["ปราจีนบุรี", 28349, 14525, 37509, 8193, 28137, 13910, 36021, 8168],
+    ["ปัตตานี", 11037, 25492, 69240, 24658, 12949, 24634, 66536, 26005],
+    ["พระนครศรีอยุธยา", 60421, 15376, 45677, 10112, 56252, 15496, 47816, 10929],
+    ["พะเยา", 12863, 19183, 66751, 10709, 14387, 19390, 63912, 10067],
+    ["พังงา", 12944, 9218, 22752, 3786, 13918, 8172, 21307, 3666],
+    ["พัทลุง", 20417, 25074, 63163, 9681, 21686, 24885, 61617, 9638],
+    ["พิจิตร", 24370, 20515, 58146, 10225, 29419, 18420, 52475, 9670],
+    ["พิษณุโลก", 34853, 30395, 82973, 14886, 40594, 25905, 76080, 14512],
+    ["เพชรบุรี", 23328, 14908, 42179, 7753, 29119, 12116, 36059, 6897],
+    ["เพชรบูรณ์", 44227, 39802, 103769, 24295, 46819, 38241, 99963, 24061],
+    ["แพร่", 20128, 16898, 60735, 10069, 20951, 17159, 58385, 9857],
+    ["ภูเก็ต", 31268, 3738, 9528, 1176, 29617, 4193, 8864, 1018],
+    ["มหาสารคาม", 31185, 38488, 101748, 25646, 33748, 36756, 97975, 25767],
+    ["มุกดาหาร", 13165, 17104, 37416, 8094, 12275, 17503, 37618, 7890],
+    ["แม่ฮ่องสอน", 5783, 13366, 31919, 4733, 6397, 12203, 31166, 4695],
+    ["ยโสธร", 18205, 26065, 60412, 12831, 17257, 26112, 60507, 13421],
+    ["ยะลา", 13131, 19163, 45498, 12152, 14723, 18149, 43318, 12896],
+    ["ร้อยเอ็ด", 35512, 56229, 143710, 34252, 39882, 53524, 137175, 34378],
+    ["ระนอง", 11962, 7210, 14926, 2241, 11633, 7793, 15129, 2391],
+    ["ระยอง", 58745, 6541, 15722, 3042, 54202, 9616, 19210, 3409],
+    ["ราชบุรี", 52330, 19901, 56413, 12971, 49235, 20152, 58718, 13136],
+    ["ลพบุรี", 40691, 24676, 67672, 13178, 45639, 22157, 61025, 12956],
+    ["ลำปาง", 27980, 30018, 101262, 16525, 29704, 29068, 97663, 16072],
+    ["ลำพูน", 16115, 16798, 60531, 9007, 19661, 16153, 56305, 8773],
+    ["เลย", 44998, 19672, 53984, 13467, 34210, 22055, 60715, 15831],
+    ["ศรีสะเกษ", 25967, 47679, 146881, 43005, 29093, 46247, 143302, 45306],
+    ["สกลนคร", 27674, 54174, 123000, 25238, 29144, 52754, 120548, 26325],
+    ["สงขลา", 60595, 42249, 102888, 18570, 62893, 39820, 97847, 18098],
+    ["สตูล", 6611, 15018, 37958, 7562, 6731, 14954, 37540, 7432],
+    ["สมุทรปราการ", 92278, 21697, 27534, 2209, 90831, 17801, 29172, 2233],
+    ["สมุทรสงคราม", 12588, 4763, 16368, 3394, 13719, 4718, 14794, 3151],
+    ["สมุทรสาคร", 52397, 6174, 13500, 1982, 52783, 5074, 10557, 1359],
+    ["สระแก้ว", 21634, 20483, 50993, 11066, 21912, 19727, 50646, 11632],
+    ["สระบุรี", 49268, 12412, 35394, 8296, 47099, 11770, 37326, 8650],
+    ["สิงห์บุรี", 16414, 5010, 18700, 3691, 15827, 5458, 18460, 3578],
+    ["สุโขทัย", 39409, 14988, 52953, 12058, 23472, 21792, 67886, 11789],
+    ["สุพรรณบุรี", 51386, 29984, 79599, 16539, 62654, 23830, 70809, 15922],
+    ["สุราษฎร์ธานี", 64377, 23019, 57492, 9889, 60801, 24461, 59670, 10994],
+    ["สุรินทร์", 27368, 47559, 141654, 40333, 32779, 45265, 136083, 40517],
+    ["หนองคาย", 23552, 16282, 43318, 9936, 23117, 15942, 43061, 10243],
+    ["หนองบัวลำภู", 13931, 17792, 48067, 13448, 16469, 16927, 45614, 12832],
+    ["อ่างทอง", 15603, 9336, 28658, 6378, 17144, 8294, 27650, 6266],
+    ["อำนาจเจริญ", 12289, 17216, 38979, 7157, 14329, 16113, 36808, 7156],
+    ["อุดรธานี", 56562, 57352, 138404, 31467, 57284, 56706, 136653, 31726],
+    ["อุตรดิตถ์", 22015, 19856, 53511, 8385, 27238, 16358, 47268, 7947],
+    ["อุทัยธานี", 10919, 15563, 40402, 7280, 14826, 12985, 36387, 6809],
+    ["อุบลราชธานี", 43393, 78475, 186266, 40297, 43772, 78961, 186790, 42199]
+  ];
+
+  const data = rawData.map(r => {
+    const l68 = [r[1], r[2], r[3], r[4]];
+    const l69 = [r[5], r[6], r[7], r[8]];
+    const t68 = l68.reduce((a, b) => a + b, 0);
+    const t69 = l69.reduce((a, b) => a + b, 0);
+    return {
+      name: r[0],
+      l68, l69, t68, t69,
+      diff: t69 - t68
+    };
+  });
+
+  const fmt = n => n.toLocaleString('en-US');
+
+  // 1. สร้างการ์ด KPI
+  function renderKPIs() {
+    const sums68 = [0, 0, 0, 0];
+    const sums69 = [0, 0, 0, 0];
+    data.forEach(d => {
+      for (let i = 0; i < 4; i++) {
+        sums68[i] += d.l68[i];
+        sums69[i] += d.l69[i];
+      }
+    });
+    const tot68 = sums68.reduce((a, b) => a + b, 0);
+    const tot69 = sums69.reduce((a, b) => a + b, 0);
+
+    const cards = [
+      { badge: "รวม", title: "เปราะบางทั้งหมด", v69: tot69, v68: tot68, cls: "c-all" },
+      { badge: "0", title: "เปราะบางระดับ 0", v69: sums69[0], v68: sums68[0], cls: "c-0" },
+      { badge: "1", title: "เปราะบางระดับ 1", v69: sums69[1], v68: sums68[1], cls: "c-1" },
+      { badge: "2", title: "เปราะบางระดับ 2", v69: sums69[2], v68: sums68[2], cls: "c-2" },
+      { badge: "3", title: "เปราะบางระดับ 3", v69: sums69[3], v68: sums68[3], cls: "c-3" }
+    ];
+
+    const container = document.getElementById("kpiContainer");
+    container.innerHTML = cards.map(c => {
+      const diff = c.v69 - c.v68;
+      const pct = ((diff / c.v68) * 100).toFixed(2);
+      const sign = diff > 0 ? "+" : "";
+      const diffCls = diff > 0 ? "diff-up" : "diff-down";
+      return `
+        <div class="kpi-card ${c.cls}">
+          <div class="kpi-header">
+            <div class="kpi-badge">${c.badge}</div>
+            <div class="kpi-title">${c.title}</div>
+          </div>
+          <div class="kpi-v69">ปี 69: ${fmt(c.v69)} ครัวเรือน</div>
+          <div class="kpi-v68">ปี 68: ${fmt(c.v68)} ครัวเรือน</div>
+          <div class="kpi-diff ${diffCls}">ผลต่าง: ${sign}${fmt(diff)} (${sign}${pct}%)</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Tooltip handlers
+  const tooltip = document.getElementById("tooltip");
+  function showTooltip(e, provName) {
+    const d = data.find(item => item.name === provName);
+    if (!d) return;
+    const sign = d.diff > 0 ? "+" : "";
+    tooltip.innerHTML = `
+      <h4>จังหวัด${d.name}</h4>
+      <div class="tt-row"><span>รวม ปี 2569:</span><strong>${fmt(d.t69)}</strong></div>
+      <div class="tt-row"><span>รวม ปี 2568:</span><strong>${fmt(d.t68)}</strong></div>
+      <div class="tt-row"><span>ผลต่างสุทธิ:</span><strong>${sign}${fmt(d.diff)} ครัวเรือน</strong></div>
+      <hr style="border:0;border-top:1px solid rgba(255,255,255,0.15);margin:6px 0;">
+      <div class="tt-row"><span>ระดับ 0 (69 / 68):</span><span>${fmt(d.l69[0])} / ${fmt(d.l68[0])}</span></div>
+      <div class="tt-row"><span>ระดับ 1 (69 / 68):</span><span>${fmt(d.l69[1])} / ${fmt(d.l68[1])}</span></div>
+      <div class="tt-row"><span>ระดับ 2 (69 / 68):</span><span>${fmt(d.l69[2])} / ${fmt(d.l68[2])}</span></div>
+      <div class="tt-row"><span>ระดับ 3 (69 / 68):</span><span>${fmt(d.l69[3])} / ${fmt(d.l68[3])}</span></div>
+    `;
+    tooltip.style.display = "block";
+    moveTooltip(e);
+  }
+  function moveTooltip(e) {
+    tooltip.style.left = Math.min(window.innerWidth - 310, e.clientX + 14) + "px";
+    tooltip.style.top = Math.min(window.innerHeight - 210, e.clientY + 14) + "px";
+  }
+  function hideTooltip() {
+    tooltip.style.display = "none";
+  }
+
+  // 2. สร้างกราฟที่ 1 (76 จังหวัด)
+  function renderMainChart() {
+    const query = document.getElementById("searchInput").value.trim();
+    const sortBy = document.getElementById("sortSelect").value;
+    const limit = document.getElementById("limitSelect").value;
+
+    let list = [...data];
+    if (sortBy === "total69_desc") list.sort((a, b) => b.t69 - a.t69);
+    else if (sortBy === "total68_desc") list.sort((a, b) => b.t68 - a.t68);
+    else if (sortBy === "diff_desc") list.sort((a, b) => b.diff - a.diff);
+    else if (sortBy === "diff_asc") list.sort((a, b) => a.diff - b.diff);
+    else if (sortBy === "name_asc") list.sort((a, b) => a.name.localeCompare(b.name, 'th'));
+
+    if (query) {
+      list = list.filter(d => d.name.includes(query));
+    }
+    if (limit === "16") {
+      list = list.slice(0, 16);
+      document.getElementById("chart1Title").textContent =
+        "กราฟที่ 1: ครัวเรือนเปราะบางรายจังหวัด แบ่งระยะระดับ 0-3 (16 อันดับสูงสุด ปี 2569 vs ปี 2568)";
+    } else {
+      document.getElementById("chart1Title").textContent =
+        `กราฟที่ 1: ครัวเรือนเปราะบางรายจังหวัด แบ่งระยะระดับ 0-3 (แสดง ${list.length} จังหวัด ปี 2569 vs ปี 2568)`;
+    }
+
+    const maxVal = 540000;
+    const colors69 = ["var(--y69-0)", "var(--y69-1)", "var(--y69-2)", "var(--y69-3)"];
+    const colors68 = ["var(--y68-0)", "var(--y68-1)", "var(--y68-2)", "var(--y68-3)"];
+
+    const container = document.getElementById("mainChartContainer");
+    container.innerHTML = list.map((d, idx) => {
+      const segs69 = d.l69.map((val, i) =>
+        `<div class="bar-seg" style="width:${(val / maxVal) * 100}%; background:${colors69[i]}"></div>`
+      ).join("");
+      const segs68 = d.l68.map((val, i) =>
+        `<div class="bar-seg" style="width:${(val / maxVal) * 100}%; background:${colors68[i]}"></div>`
+      ).join("");
+
+      return `
+        <div class="prov-row" onmouseenter="showTooltip(event, '${d.name}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+          <div class="prov-name"><span class="prov-rank">${idx + 1}.</span>${d.name}</div>
+          <div class="bars-stack-group">
+            <div class="stacked-bar">${segs69}</div>
+            <div class="stacked-bar">${segs68}</div>
+          </div>
+          <div class="prov-totals">
+            <span class="t-69">69: ${fmt(d.t69)}</span>
+            <span class="t-68">68: ${fmt(d.t68)}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 3. สร้างกราฟที่ 2 (Small Multiples 2x2 รายระดับ)
+  function renderLevelsGrid() {
+    const levelConfigs = [
+      { idx: 0, title: "ระดับ 0: เปราะบางน้อย / เฝ้าระวัง", c69: "var(--y69-0)", c68: "var(--y68-0)" },
+      { idx: 1, title: "ระดับ 1: เปราะบางปานกลาง", c69: "var(--y69-1)", c68: "var(--y68-1)" },
+      { idx: 2, title: "ระดับ 2: เปราะบางมาก", c69: "var(--y69-2)", c68: "var(--y68-2)" },
+      { idx: 3, title: "ระดับ 3: เปราะบางรุนแรง / วิกฤต", c69: "var(--y69-3)", c68: "var(--y68-3)" }
+    ];
+
+    const grid = document.getElementById("levelsGrid");
+    grid.innerHTML = levelConfigs.map(cfg => {
+      const top10 = [...data]
+        .sort((a, b) => b.l69[cfg.idx] - a.l69[cfg.idx])
+        .slice(0, 10);
+      const localMax = Math.max(...top10.map(d => Math.max(d.l69[cfg.idx], d.l68[cfg.idx]))) * 1.05;
+
+      const rows = top10.map(d => {
+        const v69 = d.l69[cfg.idx];
+        const v68 = d.l68[cfg.idx];
+        return `
+          <div class="mini-row" onmouseenter="showTooltip(event, '${d.name}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+            <div class="mini-prov">${d.name}</div>
+            <div class="mini-bars">
+              <div class="mini-bar" style="width:${(v69 / localMax) * 100}%; background:${cfg.c69}"></div>
+              <div class="mini-bar" style="width:${(v68 / localMax) * 100}%; background:${cfg.c68}"></div>
+            </div>
+            <div class="mini-vals">
+              <div class="t-69">${fmt(v69)}</div>
+              <div class="t-68">${fmt(v68)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="sub-chart-box">
+          <div class="sub-chart-title">${cfg.title}</div>
+          ${rows}
+        </div>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("searchInput").addEventListener("input", renderMainChart);
+  document.getElementById("sortSelect").addEventListener("change", renderMainChart);
+  document.getElementById("limitSelect").addEventListener("change", renderMainChart);
+
+  renderKPIs();
+  renderMainChart();
+  renderLevelsGrid();
+</script>
+</body>
+</html>
