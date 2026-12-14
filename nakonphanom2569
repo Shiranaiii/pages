@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>วิเคราะห์ข้อมูลคนจนเป้าหมาย TPMAP จังหวัดนครพนม ปี 2569</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-900 via-blue-800 to-indigo-800 text-white py-8 px-4 shadow-lg">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="bg-amber-400 text-indigo-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">TPMAP 2569 Analytics</span>
+          <h1 class="text-2xl md:text-3xl font-bold mt-2">การวิเคราะห์สถานการณ์ความยากจนหลายมิติ (MPI) จังหวัดนครพนม</h1>
+          <p class="text-blue-200 text-sm mt-1">บูรณาการข้อมูล จปฐ. ปี 2568 และฐานข้อมูลบัตรสวัสดิการแห่งรัฐ (อัปเดตข้อมูล 3 เม.ย. 2569)</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-4 text-right">
+          <p class="text-xs text-blue-200">สัดส่วนคนจนเป้าหมาย (กลุ่มมีบัตรฯ)</p>
+          <p class="text-3xl font-bold text-amber-300">0.32%</p>
+          <p class="text-xs text-blue-200">จากประชากรสำรวจ 465,578 คน</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500">คนจนเป้าหมาย MPI ทั้งหมด</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">4,825 <span class="text-sm font-normal text-slate-500">คน</span></p>
+        <p class="text-xs text-indigo-600 mt-2">1,541 ครัวเรือน (จาก 169,058 ครัวเรือน)</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500">กลุ่มมีบัตรสวัสดิการแห่งรัฐ</p>
+        <p class="text-3xl font-bold text-emerald-600 mt-1">1,481 <span class="text-sm font-normal text-slate-500">คน</span></p>
+        <p class="text-xs text-slate-500 mt-2">คิดเป็น 30.69% ของคนจนเป้าหมาย</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500">กลุ่มไม่มีบัตรสวัสดิการแห่งรัฐ</p>
+        <p class="text-3xl font-bold text-rose-600 mt-1">3,344 <span class="text-sm font-normal text-slate-500">คน</span></p>
+        <p class="text-xs text-rose-600 mt-2">คิดเป็น 69.31% (ตกหล่นเชิงระบบ)</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500">มิติปัญหาอันดับ 1 ของจังหวัด</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1">การคุ้มครองทางสังคมฯ</p>
+        <p class="text-xs text-slate-500 mt-2">2,302 คน (47.71% ของคนจนทั้งหมด)</p>
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Chart 1: 5 Dimensions -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <h2 class="text-lg font-bold text-slate-800">1. จำแนกตาม 5 มิติความยากจน (มีบัตรฯ vs ไม่มีบัตรฯ)</h2>
+        <p class="text-xs text-slate-500 mb-4">*หมายเหตุ: คนจนเป้าหมาย 1 คน สามารถประสบปัญหาได้มากกว่า 1 มิติ</p>
+        <canvas id="dimensionChart" height="240"></canvas>
+      </div>
+
+      <!-- Chart 2: Spatial Concentration -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <h2 class="text-lg font-bold text-slate-800">2. การกระจุกตัวรายอำเภอ (มิติการคุ้มครองทางสังคมฯ)</h2>
+        <p class="text-xs text-slate-500 mb-4">กระจุกตัวสูงถึง 98% ใน 3 อำเภอหลัก (เมืองนครพนม, นาแก, ธาตุพนม)</p>
+        <canvas id="amphurChart" height="240"></canvas>
+      </div>
+    </section>
+
+    <!-- Deep Dive Proportion Bar Section -->
+    <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Deep-Dive Analysis</span>
+        <h2 class="text-xl font-bold text-slate-900 mt-1">เจาะลึกสัดส่วนกลุ่มปัญหาอันดับ 1: ด้านการคุ้มครองทางสังคมและการมีส่วนร่วม (2,302 คน)</h2>
+        <p class="text-sm text-slate-600 mt-1">วิเคราะห์โครงสร้างประชากรเพื่อหาสาเหตุของปัญหาและกลุ่มเป้าหมายที่แท้จริงในจังหวัดนครพนม</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Bar 1: Welfare Card Status -->
+        <div class="space-y-3">
+          <div class="flex justify-between items-end">
+            <h3 class="font-semibold text-slate-800 text-sm">ก. สถานะบัตรสวัสดิการแห่งรัฐ</h3>
+            <span class="text-xs text-slate-500">ฐาน 2,302 คน</span>
+          </div>
+          <div class="w-full h-6 bg-slate-100 rounded-full overflow-hidden flex text-xs font-bold text-white">
+            <div class="bg-rose-500 flex items-center justify-center" style="width: 71.63%">71.6%</div>
+            <div class="bg-emerald-500 flex items-center justify-center" style="width: 28.37%">28.4%</div>
+          </div>
+          <div class="text-xs space-y-1 text-slate-600">
+            <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></span><strong>ไม่มีบัตรสวัสดิการฯ:</strong> 1,649 คน (71.63%)</p>
+            <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span><strong>มีบัตรสวัสดิการฯ:</strong> 653 คน (28.37%)</p>
+          </div>
+          <p class="text-xs bg-rose-50 text-rose-800 p-3 rounded-lg leading-relaxed">
+            <strong>ข้อค้นพบ:</strong> กว่า 7 ใน 10 เป็นผู้ไม่มีบัตรสวัสดิการฯ สะท้อนปัญหา <em>Exclusion Error</em> (การตกหล่นจากระบบลงทะเบียนสวัสดิการรัฐ)
+          </p>
+        </div>
+
+        <!-- Bar 2: Age Structure -->
+        <div class="space-y-3">
+          <div class="flex justify-between items-end">
+            <h3 class="font-semibold text-slate-800 text-sm">ข. โครงสร้างช่วงวัยกลุ่มเป้าหมาย</h3>
+            <span class="text-xs text-slate-500">ฐาน 2,302 คน</span>
+          </div>
+          <div class="w-full h-6 bg-slate-100 rounded-full overflow-hidden flex text-xs font-bold text-white">
+            <div class="bg-indigo-600 flex items-center justify-center" style="width: 60.5%">60.5%</div>
+            <div class="bg-sky-500 flex items-center justify-center" style="width: 20.0%">20%</div>
+            <div class="bg-amber-500 flex items-center justify-center" style="width: 19.5%">19.5%</div>
+          </div>
+          <div class="text-xs space-y-1 text-slate-600">
+            <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-600 mr-1.5"></span><strong>วัยผู้ใหญ่/แรงงาน:</strong> ~1,393 คน (60.5%)</p>
+            <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-500 mr-1.5"></span><strong>เด็กและเยาวชน:</strong> ~460 คน (20.0%)</p>
+            <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5"></span><strong>ผู้สูงอายุ (60 ปีขึ้นไป):</strong> 449 คน (19.50%)</p>
+          </div>
+          <p class="text-xs bg-indigo-50 text-indigo-800 p-3 rounded-lg leading-relaxed">
+            <strong>ข้อค้นพบ:</strong> กลุ่มใหญ่ที่สุดคือ <em>วัยแรงงานนอกระบบ</em> ที่ขาดหลักประกันทางสังคม รองลงมาคือเด็กเล็กที่ตกหล่นเงินอุดหนุน
+          </p>
+        </div>
+
+        <!-- Bar 3: Elderly Self Reliance -->
+        <div class="space-y-3">
+          <div class="flex justify-between items-end">
+            <h3 class="font-semibold text-slate-800 text-sm">ค. ภาวะพึ่งพิงในกลุ่มผู้สูงอายุ</h3>
+            <span class="text-xs text-slate-500">ฐาน 449 คน</span>
+          </div>
+          <div class="w-full h-6 bg-slate-100 rounded-full overflow-hidden flex text-xs font-bold text-white">
+            <div class="bg-teal-600 flex items-center justify-center" style="width: 98.66%">98.7%</div>
+            <div class="bg-slate-400 flex items-center justify-center" style="width: 1.34%"></div>
+          </div>
+          <div class="text-xs space-y-1 text-slate-600">
+            <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-teal-600 mr-1.5"></span><strong>พึ่งพาตนเองได้:</strong> 443 คน (98.66%)</p>
+            <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-400 mr-1.5"></span><strong>พึ่งพาตนเองไม่ได้/ติดเตียง:</strong> 6 คน (1.34%)</p>
+          </div>
+          <p class="text-xs bg-teal-50 text-teal-800 p-3 rounded-lg leading-relaxed">
+            <strong>ข้อค้นพบ:</strong> ผู้สูงอายุเกือบทั้งหมดยังช่วยเหลือตัวเองได้ ปัญหาไม่ได้เกิดจากความพิการ/ติดเตียง แต่เกิดจากการเข้าไม่ถึงสิทธิสวัสดิการ (51.2% ไม่มีบัตรฯ)
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Discussion Summary -->
+    <section class="bg-slate-900 text-slate-100 p-6 md:p-8 rounded-2xl shadow-md">
+      <h2 class="text-lg font-bold text-amber-400 mb-3">สรุปประเด็นอภิปรายผลเชิงนโยบายสำหรับจังหวัดนครพนม</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-semibold text-white mb-1">1. ปัญหาเชิงโครงสร้างและการตกหล่นทางทะเบียน</h3>
+          <p>คนจนเป้าหมายด้านการคุ้มครองทางสังคมกว่า 95% (2,193 จาก 2,302 คน) ตกเกณฑ์ใน <strong>ตัวชี้วัดที่ 32 (ไม่ได้รับเงินสวัสดิการแห่งรัฐ)</strong> โดยเฉพาะกลุ่มแรงงานนอกระบบและผู้ย้ายถิ่นในเขตอำเภอเมืองนครพนม นาแก และธาตุพนม</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white mb-1">2. แนวทางแก้ไขแบบชี้เป้า (Precision Intervention)</h3>
+          <p>ควรใช้กลไก <strong>ศจพ.อำเภอ และ อปท.</strong> ลงพื้นที่เชิงรุกใน 3 อำเภอหลัก เพื่อตรวจสอบสิทธิและขึ้นทะเบียนสวัสดิการให้กลุ่มตกหล่น (ไม่มีบัตรฯ) ควบคู่กับการแก้ไขปัญหาด้านที่อยู่อาศัยและน้ำสะอาดซึ่งเป็นปัญหารองลงมา</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-6">
+    จัดทำเพื่อการวิเคราะห์และอภิปรายผลข้อมูล TPMAP ปี 2569 จังหวัดนครพนม
+  </footer>
+
+  <script>
+    // Chart 1: 5 Dimensions
+    const ctxDim = document.getElementById('dimensionChart').getContext('2d');
+    new Chart(ctxDim, {
+      type: 'bar',
+      data: {
+        labels: ['การคุ้มครองทางสังคมฯ', 'มาตรฐานความเป็นอยู่', 'การศึกษา', 'เศรษฐกิจ/รายได้', 'สุขภาพ'],
+        datasets: [
+          {
+            label: 'มีบัตรสวัสดิการฯ (1,481 คน)',
+            data: [653, 436, 304, 300, 60],
+            backgroundColor: '#10b981',
+            borderRadius: 4
+          },
+          {
+            label: 'ไม่มีบัตรสวัสดิการฯ (3,344 คน)',
+            data: [1649, 919, 614, 532, 106],
+            backgroundColor: '#f43f5e',
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          x: { stacked: true },
+          y: { stacked: true, beginAtZero: true }
+        }
+      }
+    });
+
+    // Chart 2: Amphur Concentration
+    const ctxAmphur = document.getElementById('amphurChart').getContext('2d');
+    new Chart(ctxAmphur, {
+      type: 'bar',
+      data: {
+        labels: ['เมืองนครพนม', 'นาแก', 'ธาตุพนม', 'บ้านแพง', 'ปลาปาก', 'นาทม', 'อีก 6 อำเภอที่เหลือ'],
+        datasets: [{
+          label: 'จำนวนคนจนด้านการเข้าถึงบริการรัฐ (คน)',
+          data: [1236, 582, 438, 22, 18, 6, 0],
+          backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#cbd5e1', '#cbd5e1', '#cbd5e1', '#e2e8f0'],
+          borderRadius: 4
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } }
+      }
+    });
+  </script>
+</body>
+</html>
